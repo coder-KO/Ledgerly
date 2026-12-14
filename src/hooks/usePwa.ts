@@ -25,7 +25,17 @@ export const isStandalone = () =>
 export const isIOS = () =>
   /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 
-/** Install state: `canPrompt` for Chrome/Edge/Android, `iosHint` for Safari on iPhone/iPad. */
+/** Safari on a Mac (17+ can "Add to Dock" from the File menu; it never fires beforeinstallprompt). */
+export const isMacSafari = () =>
+  /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints <= 1 &&
+  /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|Edg\/|OPR\/|Firefox/.test(navigator.userAgent)
+
+export type InstallHelp = 'ios' | 'mac-safari'
+
+/**
+ * Install state. `canPrompt`: the browser's own install dialog is ready (Chrome, Edge, Android).
+ * `help`: no dialog exists, so we show steps instead (Safari on iPhone/iPad or Mac).
+ */
 export function useInstall() {
   const [, force] = useState(0)
   useEffect(() => {
@@ -34,9 +44,10 @@ export function useInstall() {
     return () => { listeners.delete(l) }
   }, [])
   const standalone = isStandalone()
+  const help: InstallHelp | null = standalone || deferred ? null : isIOS() ? 'ios' : isMacSafari() ? 'mac-safari' : null
   return {
     canPrompt: !standalone && !!deferred,
-    iosHint: !standalone && !deferred && isIOS(),
+    help,
     async install() {
       if (!deferred) return false
       await deferred.prompt()

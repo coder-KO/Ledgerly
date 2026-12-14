@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button, Field, Input, Logo } from '../components/ui'
 import { errorMessage, supabase } from '../lib/supabase'
+import { InstallButton } from '../components/Pwa'
 
 type Mode = 'signin' | 'signup' | 'magic'
 
@@ -45,7 +46,10 @@ export default function LoginPage() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="flex flex-col p-6 sm:p-10">
-        <Logo />
+        <div className="flex items-center justify-between gap-3">
+          <Logo />
+          <InstallButton />
+        </div>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
           {sent ? (
             <div className="anim-pop space-y-4 text-center">
