@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-zinc-50 text-zinc-900 antialiased; font-feature-settings: 'ss01', 'cv11'; }
+  button { cursor: pointer; }
+  input[type='date']::-webkit-calendar-picker-indicator { opacity: .5; cursor: pointer; }
+  input[type='number']::-webkit-inner-spin-button { display: none; }
+}
+
+@utility num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+@keyframes fade { from { opacity: 0 } }
+@keyframes pop { from { opacity: 0; transform: translateY(4px) scale(.98) } }
+@keyframes sheet { from { transform: translateY(100%) } }
+@keyframes side { from { transform: translateX(100%) } }
+@keyframes flash { from { background: rgb(254 249 195) } }
+
+@utility anim-fade { animation: fade .18s ease-out; }
+@utility anim-pop { animation: pop .18s cubic-bezier(.2, .9, .3, 1.2); }
+@utility anim-sheet { animation: sheet .28s cubic-bezier(.2, .9, .3, 1); }
+@utility anim-side { animation: side .28s cubic-bezier(.2, .9, .3, 1); }
+@utility anim-flash { animation: flash 1.6s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
