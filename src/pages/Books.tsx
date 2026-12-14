@@ -33,8 +33,10 @@ export default function BooksPage() {
   const [creating, setCreating] = useState(false)
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc('list_my_books')
-    if (error) toast.error(errorMessage(error))
+    // GET so the service worker can keep a copy for offline use
+    const { data, error } = await supabase.rpc('list_my_books', undefined, { get: true })
+    if (error && navigator.onLine) toast.error(errorMessage(error))
+    if (error && !navigator.onLine) return setBooks((b) => b ?? [])
     setBooks((data as HomeBook[]) ?? [])
   }, [])
 

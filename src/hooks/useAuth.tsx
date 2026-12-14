@@ -47,7 +47,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         profile,
         loading,
         refreshProfile: () => loadProfile(session?.user.id),
-        signOut: async () => { await supabase.auth.signOut() },
+        signOut: async () => {
+          await supabase.auth.signOut()
+          // Don't leave this account's data in the offline cache.
+          if ('caches' in window) await caches.delete('supabase-api')
+        },
       }}
     >
       {children}
