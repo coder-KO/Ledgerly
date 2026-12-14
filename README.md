@@ -14,6 +14,7 @@ Shared expense books with realtime sync and a full change history. React + Vite 
 - **Export** — Excel (.xlsx) and PDF, respecting the current filters.
 - **Keyboard** — `I` cash in, `O` cash out, `/` search.
 - Edit conflict warning if someone changes a transaction while you're editing it.
+- **Installable PWA** — add it to your home screen or desktop (Install app button / Safari's Add to Home Screen). The app shell works offline, books you've opened show their last synced data, and you're prompted when a new version is available.
 
 ## Setup
 
@@ -36,7 +37,9 @@ Shared expense books with realtime sync and a full change history. React + Vite 
    npm run dev
    ```
 
-`npm run build` outputs a static site to `dist/` — deploy it anywhere (add an SPA fallback to `index.html`).
+`npm run build` outputs a static site to `dist/` — deploy it anywhere over HTTPS (add an SPA fallback to `index.html`). Serve `sw.js` and `index.html` with `Cache-Control: no-cache` so updates are picked up. `npm run preview` serves the production build locally, including the service worker.
+
+App icons are generated from `public/logo.svg` with `npx pwa-assets-generator` (config in `pwa-assets.config.ts`).
 
 ## Data model
 
