@@ -122,3 +122,14 @@ export const fieldLabels: Record<string, string> = {
   type: 'Type', amount: 'Amount', description: 'Description', party: 'Party',
   category: 'Category', txn_date: 'Date', attachment_name: 'Receipt',
 }
+
+/** Short amounts for tight spaces: ₹87K, ₹2.5L-style compact per locale. */
+export function moneyShort(n: number, currency = 'INR') {
+  try {
+    return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : undefined, {
+      style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1,
+    }).format(n)
+  } catch {
+    return money(n, currency)
+  }
+}

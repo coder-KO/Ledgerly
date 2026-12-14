@@ -1,8 +1,8 @@
-import { CloudOff, Share, SquarePlus } from 'lucide-react'
-import { useEffect } from 'react'
+import { AppWindow, CloudOff, Download, Share, SquarePlus } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { useRegisterSW } from 'virtual:pwa-register/react'
-import { useOnline } from '../hooks/usePwa'
+import { useInstall, useOnline, type InstallHelp } from '../hooks/usePwa'
 import { Dialog } from './ui'
 
 /** Registers the service worker and asks before switching to a new version. */
@@ -42,19 +42,58 @@ export function OfflineBanner() {
   )
 }
 
-export function IosInstallDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+/** Steps for browsers that have no install dialog. */
+export function InstallHelpDialog({ kind, onClose }: { kind: InstallHelp | null; onClose: () => void }) {
+  const steps = kind === 'mac-safari'
+    ? [[<AppWindow size={16} />, <>Open the <b>File</b> menu in Safari</>], [<SquarePlus size={16} />, <>Choose <b>Add to Dock</b>, then <b>Add</b></>]]
+    : [[<Share size={16} />, <>Tap <b>Share</b> in Safari's toolbar</>], [<SquarePlus size={16} />, <>Choose <b>Add to Home Screen</b>, then <b>Add</b></>]]
   return (
-    <Dialog open={open} onClose={onClose} title="Install Ledgerly" description="Add it to your Home Screen to use it like an app.">
+    <Dialog
+      open={!!kind}
+      onClose={onClose}
+      title="Install Ledgerly"
+      description={kind === 'mac-safari' ? 'Add it to your Dock to open it like an app.' : 'Add it to your Home Screen to use it like an app.'}
+    >
       <ol className="space-y-3 text-sm text-zinc-700">
-        <li className="flex items-center gap-3">
-          <span className="grid size-8 place-items-center rounded-lg bg-zinc-100"><Share size={16} /></span>
-          Tap <b>Share</b> in Safari's toolbar
-        </li>
-        <li className="flex items-center gap-3">
-          <span className="grid size-8 place-items-center rounded-lg bg-zinc-100"><SquarePlus size={16} /></span>
-          Choose <b>Add to Home Screen</b>, then <b>Add</b>
-        </li>
+        {steps.map(([icon, text], i) => (
+          <li key={i} className="flex items-center gap-3">
+            <span className="grid size-8 place-items-center rounded-lg bg-zinc-100">{icon}</span>
+            {text}
+          </li>
+        ))}
       </ol>
     </Dialog>
+  )
+}
+
+/**
+ * Install trigger: opens the browser's install dialog where there is one, otherwise the steps.
+ * Renders nothing when the app is already installed or the browser can't install it.
+ */
+export function InstallTrigger({ children }: { children: (install: () => void) => ReactNode }) {
+  const pwa = useInstall()
+  const [help, setHelp] = useState<InstallHelp | null>(null)
+  if (!pwa.canPrompt && !pwa.help) return null
+  const install = () => { if (pwa.canPrompt) pwa.install(); else setHelp(pwa.help) }
+  return (
+    <>
+      {children(install)}
+      <InstallHelpDialog kind={help} onClose={() => setHelp(null)} />
+    </>
+  )
+}
+
+export function InstallButton({ className }: { className?: string }) {
+  return (
+    <InstallTrigger>
+      {(install) => (
+        <button
+          onClick={install}
+          className={'inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-[13px] font-medium text-zinc-700 ring-1 ring-zinc-200 transition hover:bg-zinc-100 ' + (className ?? '')}
+        >
+          <Download size={14} /> Install app
+        </button>
+      )}
+    </InstallTrigger>
   )
 }

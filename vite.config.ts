@@ -67,7 +67,8 @@ export default defineConfig({
           },
         ],
       },
-      devOptions: { enabled: false },
+      // Service worker + manifest in `npm run dev` too, so the app is installable from localhost.
+      devOptions: { enabled: true, navigateFallback: 'index.html', suppressWarnings: true },
     }),
   ],
   build: { outDir: 'dist', chunkSizeWarningLimit: 1200 },
