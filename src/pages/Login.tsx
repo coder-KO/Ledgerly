@@ -6,6 +6,9 @@ import { errorMessage, supabase } from '../lib/supabase'
 
 type Mode = 'signin' | 'signup' | 'magic'
 
+// Where email links should land (includes the /Ledgerly/ path on GitHub Pages)
+const APP_URL = new URL(import.meta.env.BASE_URL, location.origin).href
+
 export default function LoginPage() {
   const [mode, setMode] = useState<Mode>('signin')
   const [email, setEmail] = useState('')
@@ -19,12 +22,12 @@ export default function LoginPage() {
     setBusy(true)
     try {
       if (mode === 'magic') {
-        const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin } })
+        const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: APP_URL } })
         if (error) throw error
         setSent(true)
       } else if (mode === 'signup') {
         const { data, error } = await supabase.auth.signUp({
-          email, password, options: { data: { full_name: name.trim() }, emailRedirectTo: location.origin },
+          email, password, options: { data: { full_name: name.trim() }, emailRedirectTo: APP_URL },
         })
         if (error) throw error
         if (!data.session) setSent(true)

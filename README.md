@@ -39,6 +39,10 @@ Shared expense books with realtime sync and a full change history. React + Vite 
 
 `npm run build` outputs a static site to `dist/` — deploy it anywhere over HTTPS (add an SPA fallback to `index.html`). Serve `sw.js` and `index.html` with `Cache-Control: no-cache` so updates are picked up. `npm run preview` serves the production build locally, including the service worker.
 
+### GitHub Pages
+
+Live at **https://coder-ko.github.io/Ledgerly/**. Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which builds with `VITE_BASE=/Ledgerly/` and publishes `dist/` (plus a `404.html` copy for deep links). The build reads the repository variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Add the site URL to Supabase **Authentication → URL Configuration → Redirect URLs** so email links work.
+
 App icons are generated from `public/logo.svg` with `npx pwa-assets-generator` (config in `pwa-assets.config.ts`).
 
 ## Data model
